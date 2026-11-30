@@ -36,7 +36,7 @@ class SnapchatBusinessExtensionController extends RESTBaseController {
 	/**
 	 * Query arg that carries the OAuth state on the setup page return URL.
 	 *
-	 * @since x.x.x
+	 * @since n.e.x.t
 	 */
 	private const OAUTH_STATE_QUERY_ARG = 'sfw_oauth_state';
 
@@ -347,7 +347,7 @@ class SnapchatBusinessExtensionController extends RESTBaseController {
 	 *
 	 * Starting a new connection replaces any state that is still pending.
 	 *
-	 * @since x.x.x
+	 * @since n.e.x.t
 	 *
 	 * @return string The raw state value to send with the return URL.
 	 */
@@ -368,9 +368,10 @@ class SnapchatBusinessExtensionController extends RESTBaseController {
 	/**
 	 * Checks a returned OAuth state against the pending one and uses it up.
 	 *
-	 * Deletes the pending state on every attempt, so each state works at most once.
+	 * Deletes the pending state only when it matches, so each state works at most once,
+	 * and a wrong state can't cancel a connection that is still in progress.
 	 *
-	 * @since x.x.x
+	 * @since n.e.x.t
 	 *
 	 * @param string $state Raw state value from the return URL.
 	 *
@@ -378,8 +379,6 @@ class SnapchatBusinessExtensionController extends RESTBaseController {
 	 */
 	private function consume_oauth_state( string $state ): bool {
 		$pending = Transients::get( TransientDefaults::OAUTH_STATE );
-
-		Transients::delete( TransientDefaults::OAUTH_STATE );
 
 		if ( '' === $state || ! is_array( $pending ) || empty( $pending['hash'] ) || empty( $pending['user_id'] ) ) {
 			return false;
@@ -389,7 +388,13 @@ class SnapchatBusinessExtensionController extends RESTBaseController {
 			return false;
 		}
 
-		return hash_equals( (string) $pending['hash'], hash( 'sha256', $state ) );
+		if ( ! hash_equals( (string) $pending['hash'], hash( 'sha256', $state ) ) ) {
+			return false;
+		}
+
+		Transients::delete( TransientDefaults::OAUTH_STATE );
+
+		return true;
 	}
 
 	/**
