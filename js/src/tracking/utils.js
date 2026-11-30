@@ -46,6 +46,27 @@ export function generateEventId() {
 }
 
 /**
+ * Fills the hidden event ID field on single product pages with a new event ID.
+ *
+ * The Pixel ADD_CART event and the Conversions API event sent when the form is
+ * submitted both read this field, so they share one ID for deduplication.
+ *
+ * The field name is built from the localized prefix, which is always set before
+ * this script runs, unlike `event_id_el_name`.
+ *
+ * @since n.e.x.t
+ */
+export function fillEventIdField() {
+	const field = document.querySelector(
+		`[name=${ TRACKING_DATA_VAR.prefix }event_id]`
+	);
+
+	if ( field ) {
+		field.value = generateEventId();
+	}
+}
+
+/**
  * Internal utility to register click event listeners for given selectors.
  *
  * Hooks are attached after DOMContentLoaded to ensure all target elements
