@@ -25,6 +25,10 @@ Yes, it uses a [Jetpack](https://jetpack.com/) account to connect and communicat
 
 == Changelog ==
 
+= 1.0.10 - 2026-11-30 =
+* Fix - Remove the unused Jetpack disconnect REST endpoint.
+* Fix - Require a one-time OAuth state when completing the Snapchat connection.
+
 = 1.0.9 - 2026-11-16 =
 * Fix - Variation forms no longer stay stuck loading when Snapchat tracking data is missing from the page.
 * Tweak - Bump WooCommerce "tested up to" version to 11.3.
@@ -34,8 +38,5 @@ Yes, it uses a [Jetpack](https://jetpack.com/) account to connect and communicat
 * Fix - Retry Purchase conversions that fail to send, and stop counting them as sent until Snapchat accepts them.
 * Fix - Send the store currency with Pixel ADD_CART events.
 * Tweak - Update the WordPress.com logo on the account connection card.
-
-= 1.0.7 - 2026-10-08 =
-* Tweak - Bump WooCommerce "tested up to" version to 11.2.
 
 [See changelog for all versions](https://raw.githubusercontent.com/woocommerce/snapchat-for-woocommerce/trunk/changelog.txt).
