@@ -13,6 +13,8 @@ import {
 	onCheckoutPageVisit,
 	onPageView,
 	onFoundVariation,
+	generateEventId,
+	fillEventIdField,
 } from './utils';
 import { singleAddToCartClick, addToCartClick } from './pixel/utils';
 import { sendCapiEvent } from './conversions/utils';
@@ -30,6 +32,10 @@ if ( hasUserConsent() ) {
 }
 
 document.addEventListener( 'DOMContentLoaded', () => {
+	// Filled before the consent check, as the Conversions API reads this field
+	// when the form is submitted.
+	fillEventIdField();
+
 	if ( ! hasUserConsent() ) {
 		console.info(
 			'[Snapchat] Marketing consent denied. Tracking skipped.'
@@ -59,7 +65,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	} );
 
 	onLoopAddToCartClick( ( event ) => {
-		const eventId = window.crypto.randomUUID();
+		const eventId = generateEventId();
 
 		if ( isPixelEnabled ) {
 			addToCartClick( event, eventId );
