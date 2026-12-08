@@ -16,11 +16,7 @@ import {
 	generateEventId,
 	fillEventIdField,
 } from './utils';
-import {
-	singleAddToCartClick,
-	addToCartClick,
-	getLoopAddToCartQuantity,
-} from './pixel/utils';
+import { singleAddToCartClick, addToCartClick } from './pixel/utils';
 import { sendCapiEvent } from './conversions/utils';
 import { SnapchatEvent } from './pixel/events';
 
@@ -81,7 +77,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			sendCapiEvent( SnapchatEvent.ADD_CART, {
 				event_id: eventId,
 				product_id: data.product_id,
-				quantity: getLoopAddToCartQuantity( event ),
+				quantity: 1,
 			} );
 		}
 	} );
