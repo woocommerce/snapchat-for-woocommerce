@@ -41,10 +41,16 @@ test.describe( 'ADD_CART event', () => {
 
 	const themes = getThemes();
 	let productId = null;
+	let minQuantityProductId = null;
 
-	test.beforeAll( 'Get product ID', async ( { browser } ) => {
+	test.beforeAll( 'Get product IDs', async ( { browser } ) => {
 		const page = await browser.newPage();
 		productId = await getProductId( page.request, 'product-one' );
+		// The E2E plugin gives this product a minimum purchase quantity of 3.
+		minQuantityProductId = await getProductId(
+			page.request,
+			'product-four'
+		);
 		await page.close();
 	} );
 
@@ -72,6 +78,65 @@ test.describe( 'ADD_CART event', () => {
 			expect( payload.currency ).toBe( 'USD' );
 			expect( payload.event_id ).toMatch( anyUuidRegex );
 			expect( payload.client_dedup_id ).toMatch( anyUuidRegex );
+		} );
+
+		test( `[${ theme } theme] Shop page reports the quantity the button adds`, async ( {
+			page,
+		} ) => {
+			await switchTheme( page, themes[ theme ] );
+			// The Store API raises a new cart line below the minimum up to it,
+			// so before WooCommerce 11.4 the cart would grow by 3 although the
+			// button adds 1. With the product already in the cart, the cart
+			// grows by exactly what the button adds.
+			await page.goto(
+				`/?add-to-cart=${ minQuantityProductId }&quantity=3`
+			);
+			await page.goto( '/shop' );
+
+			const getCartQuantity = () =>
+				page.evaluate( async ( id ) => {
+					const response = await fetch( '/wp-json/wc/store/v1/cart' );
+					const cart = await response.json();
+					const item = cart.items.find( ( i ) => i.id === id );
+					return item ? item.quantity : 0;
+				}, minQuantityProductId );
+			const quantityBefore = await getCartQuantity();
+
+			const capiRequest = page.waitForRequest(
+				( request ) =>
+					request.url().includes( 'admin-ajax.php' ) &&
+					new URLSearchParams( request.postData() || '' ).get(
+						'action'
+					) === 'snapchat_for_woocommerce_add_cart'
+			);
+
+			// Once the product is in the cart, block buttons prefix the name with "N in cart, ".
+			const name = /Add (\d+ )?to cart: “Product Four”$/;
+			await page
+				.getByRole( 'link', { name } )
+				.or( page.getByRole( 'button', { name } ) )
+				.click();
+
+			await expect
+				.poll( getCartQuantity )
+				.toBeGreaterThan( quantityBefore );
+			const quantityAdded = ( await getCartQuantity() ) - quantityBefore;
+
+			const events = await page.evaluate( () => window.snaptr.queue );
+			const ADD_CART = findSnaptrEvent( events, 'ADD_CART' );
+			expect( ADD_CART ).not.toBe( null );
+			expect( ADD_CART[ 2 ].number_items ).toBe( quantityAdded );
+
+			const capiPayload = JSON.parse(
+				new URLSearchParams(
+					( await capiRequest ).postData() || ''
+				).get( 'payload' )
+			);
+			expect( capiPayload.product_id ).toBe(
+				String( minQuantityProductId )
+			);
+			expect( capiPayload.quantity ).toBe( quantityAdded );
+			expect( capiPayload.event_id ).toBe( ADD_CART[ 2 ].event_id );
 		} );
 
 		test( `[${ theme } theme] Single product page`, async ( { page } ) => {
