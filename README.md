@@ -13,7 +13,7 @@ The best place to get support is the [WordPress.org Snapchat for WooCommerce for
 ## Requirements
 
 -   WordPress 7.0+
--   WooCommerce 11.1+
+-   WooCommerce 11.2+
 -   PHP 7.4+
 
 ## Plugin Setup and Configuration
