@@ -36,7 +36,7 @@ class SnapchatBusinessExtensionController extends RESTBaseController {
 	/**
 	 * Query arg that carries the OAuth state on the setup page return URL.
 	 *
-	 * @since x.x.x
+	 * @since 1.0.10
 	 */
 	private const OAUTH_STATE_QUERY_ARG = 'sfw_oauth_state';
 
@@ -347,7 +347,7 @@ class SnapchatBusinessExtensionController extends RESTBaseController {
 	 *
 	 * Starting a new connection replaces any state that is still pending.
 	 *
-	 * @since x.x.x
+	 * @since 1.0.10
 	 *
 	 * @return string The raw state value to send with the return URL.
 	 */
@@ -371,7 +371,7 @@ class SnapchatBusinessExtensionController extends RESTBaseController {
 	 * Deletes the pending state only when it matches, so each state works at most once,
 	 * and a wrong state can't cancel a connection that is still in progress.
 	 *
-	 * @since x.x.x
+	 * @since 1.0.10
 	 *
 	 * @param string $state Raw state value from the return URL.
 	 *
