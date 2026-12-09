@@ -151,6 +151,42 @@ export const singleAddToCartClick = function ( event, eventId = '' ) {
 };
 
 /**
+ * Returns how many items a catalog Add to Cart button adds to the cart.
+ *
+ * Since WooCommerce 11.4, catalog buttons add the product's minimum purchase
+ * quantity instead of always adding one. Classic buttons expose it in
+ * `data-quantity`; the Product Button block keeps it as `quantityToAdd` in
+ * its Interactivity API context instead.
+ *
+ * @since n.e.x.t
+ *
+ * @param {Event} event Click event on a catalog Add to Cart button.
+ * @return {number} Quantity the button adds, falling back to 1.
+ */
+export const getLoopAddToCartQuantity = ( event ) => {
+	const button = event.currentTarget;
+	const fromData = parseInt( button.dataset.quantity, 10 );
+
+	if ( fromData > 0 ) {
+		return fromData;
+	}
+
+	const context = button.closest( '[data-wp-context]' )?.dataset.wpContext;
+
+	try {
+		const fromContext = parseInt( JSON.parse( context ).quantityToAdd, 10 );
+
+		if ( fromContext > 0 ) {
+			return fromContext;
+		}
+	} catch ( error ) {
+		// No readable block context: the button adds a single item.
+	}
+
+	return 1;
+};
+
+/**
  * Handles "Add to Cart" clicks from archive or loop pages.
  *
  * @since 0.1.0
@@ -166,7 +202,7 @@ export const addToCartClick = function ( event, eventId = '' ) {
 	const data = event.currentTarget.dataset;
 	const product = getProductObject( { id: data.product_id } );
 
-	trackAddToCartEvent( product, data.quantity || 1, eventId );
+	trackAddToCartEvent( product, getLoopAddToCartQuantity( event ), eventId );
 };
 
 /**
