@@ -5,6 +5,10 @@ Guidelines for AI coding agents working in this repository (the `snapchat-for-wo
 -   **Namespace root:** `SnapchatForWooCommerce\` (`includes/`)
 -   **Text domain / slug:** `snapchat-for-woocommerce`
 
+## Docblocks
+
+-   **Version placeholders.** In PHP and JS docblocks for new or changed code, write `@since x.x.x` (and `@version x.x.x` or `@deprecated x.x.x` where they apply) instead of guessing the next version. During release prep, the Bump Versions workflow (`.github/workflows/bump-versions.yml`) replaces these placeholders in `includes/`, `js/src/`, and `snapchat-for-woocommerce.php` with the release version, in the same commit as the version bump. Only an exact `x.x.x` directly after one of those tags is replaced. The older `n.e.x.t` spelling is still replaced for now, but use `x.x.x` in new code. This is a convention, not a lint rule: a guessed version is not blocked, it just is not updated automatically.
+
 ## PR Workflow
 
 Applies to every PR opened against this repository.
