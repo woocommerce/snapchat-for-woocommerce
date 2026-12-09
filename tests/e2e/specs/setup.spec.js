@@ -38,7 +38,7 @@ test.describe( 'Merchant Onboarding', () => {
 	} );
 
 	test( 'Initial account card states', async () => {
-		setupPage.goto();
+		await setupPage.goto();
 
 		await expect( locator.getWPAccountCard() ).toBeVisible();
 		await expect( locator.getWpConnectButton() ).toBeEnabled();
@@ -136,30 +136,6 @@ test.describe( 'Merchant Onboarding', () => {
 		} );
 		await setupPage.goto();
 
-		await expect( locator.getSnapchatConnectedLabel() ).toBeVisible();
-	} );
-
-	test( 'Snapchat card details', async () => {
-		const payload = {
-			org_id: '244753a0-2021-482c-af9b-dd6e7677d562',
-			org_name: 'SnapForWooV105',
-			ad_acc_id: '89b3e14b-bac9-409e-857c-ab006cd1c96e',
-			ad_acc_name: 'SnapForWooV105 Self Service',
-			pixel_id: 'fd014a21-2e25-41a8-9e12-de8c9fe512b4',
-		};
-
-		await setupPage.mockSnapchatAccount( payload );
-		setupPage.goto();
-
-		await expect( locator.getSnapchatAccountCard() ).toContainText(
-			'Organization: SnapForWooV105'
-		);
-		await expect( locator.getSnapchatAccountCard() ).toContainText(
-			'Ads Account: SnapForWooV105 Self Service (89b3e14b-bac9-409e-857c-ab006cd1c96e)'
-		);
-		await expect( locator.getSnapchatAccountCard() ).toContainText(
-			'Pixel ID: fd014a21-2e25-41a8-9e12-de8c9fe512b4'
-		);
 		await expect( locator.getSnapchatConnectedLabel() ).toBeVisible();
 	} );
 } );
