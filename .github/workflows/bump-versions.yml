@@ -116,13 +116,17 @@ jobs:
 
           # Only an exact placeholder right after a version tag is replaced, so other
           # "x.x.x" text and suffixed values such as "x.x.x-beta" are left alone.
+          # A sentence-ending period ("@deprecated x.x.x. Use ...") still counts as exact.
           # "n.e.x.t" is the earlier spelling, still replaced so open PRs that use it are covered.
-          pattern = re.compile(r"@(since|version|deprecated)([ \t]+)(?:x\.x\.x|n\.e\.x\.t)(?![\w.-])")
+          pattern = re.compile(r"@(since|version|deprecated)([ \t]+)(?:x\.x\.x|n\.e\.x\.t)(?![\w+-]|\.\w)")
           extensions = (".php", ".js", ".jsx", ".ts", ".tsx")
+          # Third-party code keeps its own versions.
+          skip_dirs = {"vendor", "node_modules"}
 
           paths = ["snapchat-for-woocommerce.php"]
           for root in ("includes", "js/src"):
-              for dirpath, _dirnames, filenames in os.walk(root):
+              for dirpath, dirnames, filenames in os.walk(root):
+                  dirnames[:] = [name for name in dirnames if name not in skip_dirs]
                   paths.extend(os.path.join(dirpath, name) for name in filenames if name.endswith(extensions))
 
           for path in paths:
