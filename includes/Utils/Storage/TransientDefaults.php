@@ -35,7 +35,7 @@ final class TransientDefaults {
 	/**
 	 * Transient key for the pending Snapchat OAuth state: the initiating user ID and a hash of the state value.
 	 *
-	 * @since n.e.x.t
+	 * @since 1.0.10
 	 */
 	public const OAUTH_STATE = 'oauth_state';
 
