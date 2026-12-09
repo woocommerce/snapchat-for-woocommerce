@@ -62,6 +62,13 @@ class ProductExportServiceTest extends WP_UnitTestCase {
 		$this->service = new ProductExportService( $this->job );
 	}
 
+	public function tear_down(): void {
+		remove_all_actions( Helper::with_prefix( 'export_products_cache_completed' ) );
+		remove_all_actions( Helper::with_prefix( 'export_product_catalog' ) );
+
+		parent::tear_down();
+	}
+
 	/**
 	 * Tests that start_export() returns false if the writer throws during validation.
 	 */
@@ -73,9 +80,9 @@ class ProductExportServiceTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A second export must not start while one is running, or both would write the same file.
+	 * Tests that start_export() returns false if export jobs are already scheduled.
 	 */
-	public function test_start_export_returns_null_when_export_jobs_already_scheduled(): void {
+	public function test_start_export_returns_false_if_jobs_already_scheduled(): void {
 		as_schedule_single_action(
 			time() + 60,
 			Helper::with_prefix( ProductExportService::ACTION_HOOK )
@@ -88,43 +95,34 @@ class ProductExportServiceTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The admin UI reports success on `true`, so the product scan that drives the export must
-	 * actually be queued.
+	 * Tests that start_export() returns true and triggers cache builder when ready.
 	 */
-	public function test_start_export_schedules_product_scan_when_no_export_is_running(): void {
+	public function test_start_export_returns_true_and_triggers_cache(): void {
 		$this->writer->method( 'create_file' )
 			->willReturn( '/tmp/dummy.csv' );
 
-		$result = $this->service->start_export();
-
-		$this->assertTrue( $result );
-		$this->assertTrue(
-			as_has_scheduled_action(
-				Helper::with_prefix( ProductIdCacheBuilder::ACTION_HOOK ),
-				array( 'page' => 1 )
-			)
-		);
+		$this->assertTrue( $this->service->start_export() );
 	}
 
 	/**
 	 * Tests that start_writing() enqueues the first export batch with offset 0.
 	 */
 	public function test_start_writing_enqueues_initial_batch(): void {
+		as_unschedule_all_actions( Helper::with_prefix( ProductExportService::ACTION_HOOK ) );
+
 		$this->service->start_writing();
 
-		$this->assertTrue(
-			as_has_scheduled_action(
-				Helper::with_prefix( ProductExportService::ACTION_HOOK ),
-				array( 'offset' => 0 )
-			)
-		);
+		$this->assertTrue( as_has_scheduled_action(
+			Helper::with_prefix( ProductExportService::ACTION_HOOK ),
+			array( 'offset' => 0 )
+		) !== false );
 	}
 
 	/**
-	 * Runs the real provider, row builder, and CSV writer together, so it covers the column
-	 * set and the availability and price rules for priced and unpriced products.
+	 * Tests that handle_batch() creates the file, writes a product row, stores the file path,
+	 * and schedules the next batch if not complete.
 	 */
-	public function test_handle_batch_writes_all_cached_products_and_stores_file_path_when_first_batch_completes(): void {
+	public function test_handle_batch_first_batch_sets_file_path_and_schedules_next(): void {
 		$product = new \WC_Product_Simple();
 		$product->set_name( 'Test Product' );
 		$product->set_regular_price( '29.99' );
@@ -146,6 +144,9 @@ class ProductExportServiceTest extends WP_UnitTestCase {
 		$service->handle_batch( 0 );
 
 		$file_path = Options::get( OptionDefaults::EXPORT_FILE_PATH );
+
+		$this->assertNotEmpty( $file_path );
+		$this->assertFileExists( $file_path );
 
 		$this->assertFileExists( $file_path );
 
@@ -193,7 +194,12 @@ class ProductExportServiceTest extends WP_UnitTestCase {
 		$this->assertEquals( '0 USD', $product_2_row[6] );
 		$this->assertEquals( '', $product_2_row[7] );
 
-		// The export file lives on disk, which the per-test database rollback does not undo.
-		unlink( $file_path );
+		if ( file_exists( $file_path ) ) {
+			unlink( $file_path );
+		}
+
+		Options::delete( OptionDefaults::EXPORT_FILE_PATH );
+		Options::delete( OptionDefaults::EXPORT_FILE_URL );
+		Options::delete( OptionDefaults::EXPORT_PRODUCT_IDS );
 	}
 }

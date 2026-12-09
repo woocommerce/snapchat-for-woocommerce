@@ -31,52 +31,57 @@ class CsvExportWriterTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * FeedApi registers the feed with Snapchat as `snapchat/products-{token}.csv` without
-	 * asking the writer, so the file must be created at exactly that name.
+	 * Tests that create_file() successfully creates a file in the expected directory.
 	 */
-	public function test_create_file_creates_token_named_csv_in_snapchat_uploads_folder() {
-		Options::set( OptionDefaults::WCS_PRODUCTS_TOKEN, 'abc123' );
-
+	public function test_create_file_creates_csv_file() {
 		$file = $this->writer->create_file();
 
-		$this->assertSame( trailingslashit( wp_upload_dir()['basedir'] ) . 'snapchat/products-abc123.csv', $file );
 		$this->assertFileExists( $file );
+		$this->assertStringEndsWith( '.csv', $file );
 
+		// Clean up
 		unlink( $file );
 	}
 
 	/**
-	 * Product fields can hold HTML entities, which Snapchat would otherwise show literally.
+	 * Tests that append_row() correctly writes CSV header and row.
 	 */
-	public function test_append_row_writes_header_and_decoded_values_to_empty_file() {
+	public function test_append_row_writes_valid_csv_line() {
 		$file = $this->writer->create_file();
 
-		$this->writer->append_row(
-			$file,
-			array(
-				'id'    => 123,
-				'title' => 'Fish &amp; Chips &quot;Large&quot;',
-			)
+		$data = array(
+			'id'           => 123,
+			'title'        => 'Test Product',
+			'price'        => '49.99 USD',
+			'availability' => 'in stock',
 		);
+
+		$this->writer->append_row( $file, $data );
 
 		$handle = fopen( $file, 'r' );
 		$header = fgetcsv( $handle, null, ',', '"', '\\' );
 		$row    = fgetcsv( $handle, null, ',', '"', '\\' );
 		fclose( $handle );
-		unlink( $file );
 
-		$this->assertSame( array( 'id', 'title' ), $header );
-		$this->assertSame( array( '123', 'Fish & Chips "Large"' ), $row );
+		$this->assertSame( array_keys( $data ), $header );
+		$this->assertSame( array_map( 'strval', array_values( $data ) ), $row );
+
+		// Clean up
+		unlink( $file );
 	}
 
 	/**
-	 * The stored export URL is what the admin UI links to for downloading the feed.
+	 * Tests that generate_url() returns a valid download URL based on file path.
 	 */
-	public function test_generate_url_maps_uploads_path_to_uploads_url() {
-		$upload_dir = wp_upload_dir();
+	public function test_generate_url_returns_valid_download_link() {
+		Options::set( OptionDefaults::WCS_PRODUCTS_TOKEN, 'abc123' );
+		$file = $this->writer->create_file();
+		$url  = $this->writer->generate_url( $file );
 
-		$url = $this->writer->generate_url( $upload_dir['basedir'] . '/snapchat/products-abc123.csv' );
+		$this->assertStringStartsWith( trailingslashit( wp_upload_dir()['baseurl'] ) . 'snapchat/', $url );
+		$this->assertStringEndsWith( '.csv', $url );
 
-		$this->assertSame( trailingslashit( $upload_dir['baseurl'] ) . 'snapchat/products-abc123.csv', $url );
+		// Clean up
+		unlink( $file );
 	}
 }

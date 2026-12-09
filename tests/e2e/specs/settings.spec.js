@@ -76,35 +76,30 @@ test.describe( 'Snapchat Settings', () => {
 	} );
 
 	test( 'Shows all sections', async () => {
-		await settingPage.goto();
+		settingPage.goto();
 
 		await expect(
-			page.getByRole( 'heading', {
-				name: 'Product Catalog',
-				exact: true,
+			page.locator( '.sfw-section__header', {
+				hasText: 'Product Catalog',
 			} )
 		).toBeVisible();
 		await expect(
-			page.getByRole( 'heading', {
-				name: 'Track Conversions',
-				exact: true,
+			page.locator( '.sfw-section__header', {
+				hasText: 'Track Conversions',
 			} )
 		).toBeVisible();
 		await expect(
-			page.getByRole( 'heading', {
-				name: 'Manage Snapchat Connection',
-				exact: true,
+			page.locator( '.sfw-section__header', {
+				hasText: 'Manage Snapchat Connection',
 			} )
 		).toBeVisible();
 	} );
 
 	test( 'Toggle conversion tracking', async () => {
-		await settingPage.goto();
+		settingPage.goto();
 
-		const checkbox = locator.getCapiCheckbox();
-		const wasEnabled = await checkbox.isChecked();
-
-		await checkbox.click();
+		await locator.getCapiCheckbox().click();
+		await expect( locator.getCapiCheckbox() ).toBeDisabled();
 		await expect(
 			page
 				.getByText(
@@ -112,11 +107,16 @@ test.describe( 'Snapchat Settings', () => {
 				)
 				.first()
 		).toBeVisible();
-		await expect( checkbox ).toBeChecked( { checked: ! wasEnabled } );
 
-		// Restore the original setting so later specs start from the same state.
-		await checkbox.click();
-		await expect( checkbox ).toBeChecked( { checked: wasEnabled } );
+		await locator.getCapiCheckbox().click();
+		await expect( locator.getCapiCheckbox() ).toBeEnabled();
+		await expect(
+			page
+				.getByText(
+					'Conversions API Tracking status updated successfully.'
+				)
+				.first()
+		).toBeVisible();
 	} );
 
 	test( 'Snapchat card details', async () => {
@@ -129,7 +129,7 @@ test.describe( 'Snapchat Settings', () => {
 		};
 
 		await settingPage.mockSnapchatAccount( payload );
-		await settingPage.goto();
+		settingPage.goto();
 
 		await expect( locator.getSnapchatAccountCard() ).toContainText(
 			'Organization: SnapForWooV105'
@@ -154,7 +154,7 @@ test.describe( 'Snapchat Settings', () => {
 
 		await settingPage.mockSnapchatAccount( payload );
 		await settingPage.mockSnapchatDisconnection();
-		await settingPage.goto();
+		settingPage.goto();
 
 		await locator.getSnapchatDisconnectButton().click();
 

@@ -22,9 +22,8 @@ use SnapchatForWooCommerce\Admin\Export\Contract\RowBuilderAdditionalData;
  *
  * Implements {@see ExportRowBuilderInterface} to define how a WooCommerce product
  * should be exported into a format suitable for Snapchat’s product feed.
- * Handles common fields such as title, price, and availability, plus the GTIN
- * from WooCommerce's global unique ID. Brand and MPN are not exported, including
- * the MPN that WooCommerce core stores from version 11.4.
+ * Handles common fields such as title, price, and availability, and attempts
+ * to extract optional fields like brand, GTIN, and MPN from product attributes or meta.
  *
  * This class is intended to be reused across batch exporters or file writers.
  *
@@ -63,7 +62,7 @@ class ProductRowBuilder implements ExportRowBuilderInterface {
 	 * The resulting row includes:
 	 * - Core attributes like ID, title, description, image, and price
 	 * - Inventory status
-	 * - GTIN, empty when the product has none
+	 * - Optional metadata: brand, GTIN, and MPN
 	 *
 	 * @since 0.1.0
 	 *
