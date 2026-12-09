@@ -13,7 +13,7 @@ import { sendCapiEvent } from './conversions/utils';
  * on plain HTTP sites a version 4 UUID is built from `crypto.getRandomValues()`,
  * which is available in every context.
  *
- * @since n.e.x.t
+ * @since x.x.x
  *
  * @return {string} A version 4 UUID.
  */
@@ -54,7 +54,7 @@ export function generateEventId() {
  * The field name is built from the localized prefix, which is always set before
  * this script runs, unlike `event_id_el_name`.
  *
- * @since n.e.x.t
+ * @since x.x.x
  */
 export function fillEventIdField() {
 	const field = document.querySelector(
@@ -154,7 +154,7 @@ export function hasUserConsent() {
  * the form stays blocked until that callback finishes. Nothing in here may
  * throw, or the shopper is left unable to add the product to the cart.
  *
- * @since n.e.x.t
+ * @since x.x.x
  *
  * @param {Object} variation Variation data supplied by WooCommerce.
  */
