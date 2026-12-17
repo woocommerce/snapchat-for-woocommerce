@@ -127,11 +127,12 @@ class JetpackAccountController extends RESTBaseController {
 			}
 
 			if ( is_wp_error( $result ) ) {
-				return rest_ensure_response(
+				return new WP_REST_Response(
 					array(
 						'status'  => 'error',
 						'message' => $result->get_error_message(),
-					)
+					),
+					400
 				);
 			}
 
