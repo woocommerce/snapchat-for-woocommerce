@@ -17,6 +17,7 @@ use SnapchatForWooCommerce\Connection\WcsClient;
 use SnapchatForWooCommerce\Utils\Storage\Options;
 use SnapchatForWooCommerce\Utils\Storage\OptionDefaults;
 use WP_REST_Request as Request;
+use WP_REST_Response;
 
 /**
  * Controller for the Jetpack connection REST endpoints.
@@ -42,7 +43,7 @@ class JetpackAccountController extends RESTBaseController {
 	/**
 	 * Cached connection state.
 	 *
-	 * @var bool
+	 * @var bool|\WP_Error|null
 	 */
 	private $jetpack_connected_state;
 
@@ -105,9 +106,25 @@ class JetpackAccountController extends RESTBaseController {
 	 */
 	protected function get_connect_callback(): callable {
 		return function ( Request $request ) {
-			$result = $this->manager->is_connected()
-				? $this->manager->reconnect()
-				: $this->manager->register();
+			if ( ! $this->manager->is_connected() ) {
+				$result = $this->manager->register();
+			} else {
+				// Reconnecting clears the site's shared credentials before registration can succeed.
+				$result = $this->check_blog_token();
+				if ( is_wp_error( $result ) ) {
+					return new WP_REST_Response(
+						array(
+							'status'  => 'error',
+							'message' => __( 'Unable to verify the WordPress.com connection. Please try again later.', 'snapchat-for-woocommerce' ),
+						),
+						503
+					);
+				}
+
+				if ( false === $result ) {
+					$result = $this->manager->reconnect();
+				}
+			}
 
 			if ( is_wp_error( $result ) ) {
 				return rest_ensure_response(
@@ -181,13 +198,18 @@ class JetpackAccountController extends RESTBaseController {
 	 */
 	protected function get_connected_callback(): callable {
 		return function () {
-			Options::set( OptionDefaults::IS_JETPACK_CONNECTED, $this->is_jetpack_connected() ? 'yes' : 'no' );
+			$connected = $this->is_jetpack_connected();
+
+			// A temporary failure must not block subsequent Snapchat connection checks.
+			if ( ! is_wp_error( $this->jetpack_connected_state ) ) {
+				Options::set( OptionDefaults::IS_JETPACK_CONNECTED, $connected ? 'yes' : 'no' );
+			}
 
 			$user_data = $this->get_jetpack_user_data();
 
 			return rest_ensure_response(
 				array(
-					'active'      => $this->display_boolean( $this->is_jetpack_connected() ),
+					'active'      => $this->display_boolean( $connected ),
 					'owner'       => $this->display_boolean( $this->is_jetpack_connection_owner() ),
 					'displayName' => $user_data['display_name'] ?? '',
 					'email'       => $user_data['email'] ?? '',
@@ -202,17 +224,32 @@ class JetpackAccountController extends RESTBaseController {
 	 * @return bool
 	 */
 	protected function is_jetpack_connected(): bool {
-		if ( null !== $this->jetpack_connected_state ) {
-			return $this->jetpack_connected_state;
+		if ( null === $this->jetpack_connected_state ) {
+			$this->jetpack_connected_state = $this->manager->has_connected_owner() && $this->manager->is_connected()
+				? $this->check_blog_token()
+				: false;
 		}
 
-		if ( ! $this->manager->has_connected_owner() || ! $this->manager->is_connected() ) {
-			$this->jetpack_connected_state = false;
+		return true === $this->jetpack_connected_state;
+	}
+
+	/**
+	 * Check the site token independently of the current user's authorization.
+	 *
+	 * @since x.x.x
+	 *
+	 * @return bool|\WP_Error Token health, or an error if the check was inconclusive.
+	 */
+	private function check_blog_token() {
+		$result = $this->manager->get_tokens()->validate_blog_token();
+
+		// Jetpack groups rejected tokens with other non-200 responses under blog_token_check_failed.
+		// Preserve transport errors such as http_request_failed so callers can retry safely.
+		if ( is_wp_error( $result ) && in_array( $result->get_error_code(), array( 'blog_token_check_failed', 'malformed_token' ), true ) ) {
 			return false;
 		}
 
-		$this->jetpack_connected_state = $this->manager->get_tokens()->validate_blog_token();
-		return $this->jetpack_connected_state;
+		return $result;
 	}
 
 	/**
