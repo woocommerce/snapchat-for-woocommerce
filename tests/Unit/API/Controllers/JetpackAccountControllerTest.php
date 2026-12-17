@@ -197,6 +197,33 @@ class JetpackAccountControllerTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * @dataProvider failed_registration_provider
+	 */
+	public function test_connect_reports_failed_registration_as_error( bool $registered, string $action ): void {
+		wp_set_current_user( $this->factory->user->create( array( 'role' => 'administrator' ) ) );
+		if ( $registered ) {
+			$this->mock_connected_site( false );
+		} else {
+			$this->manager->method( 'is_connected' )->willReturn( false );
+		}
+		$this->manager->method( $action )->willReturn( new WP_Error( 'registration_failed', 'Registration failed' ) );
+		$this->manager->expects( $this->never() )->method( 'get_authorization_url' );
+
+		$response = $this->server->dispatch( new WP_REST_Request( 'GET', '/wc/sfw/jetpack/connect' ) );
+
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'error', $response->get_data()['status'] );
+		$this->assertArrayNotHasKey( 'url', $response->get_data() );
+	}
+
+	public function failed_registration_provider(): array {
+		return array(
+			'new site'     => array( false, 'register' ),
+			'broken token' => array( true, 'reconnect' ),
+		);
+	}
+
+	/**
 	 * Only a missing or broken connection needs registration before authorization.
 	 *
 	 * @dataProvider connect_provider
