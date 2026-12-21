@@ -237,7 +237,7 @@ class JetpackAccountController extends RESTBaseController {
 	/**
 	 * Check the site token independently of the current user's authorization.
 	 *
-	 * @since x.x.x
+	 * @since 1.0.11
 	 *
 	 * @return bool|\WP_Error Token health, or an error if the check was inconclusive.
 	 */
