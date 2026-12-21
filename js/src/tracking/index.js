@@ -13,8 +13,14 @@ import {
 	onCheckoutPageVisit,
 	onPageView,
 	onFoundVariation,
+	generateEventId,
+	fillEventIdField,
 } from './utils';
-import { singleAddToCartClick, addToCartClick } from './pixel/utils';
+import {
+	singleAddToCartClick,
+	addToCartClick,
+	getLoopAddToCartQuantity,
+} from './pixel/utils';
 import { sendCapiEvent } from './conversions/utils';
 import { SnapchatEvent } from './pixel/events';
 
@@ -30,6 +36,10 @@ if ( hasUserConsent() ) {
 }
 
 document.addEventListener( 'DOMContentLoaded', () => {
+	// Filled before the consent check, as the Conversions API reads this field
+	// when the form is submitted.
+	fillEventIdField();
+
 	if ( ! hasUserConsent() ) {
 		console.info(
 			'[Snapchat] Marketing consent denied. Tracking skipped.'
@@ -59,7 +69,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	} );
 
 	onLoopAddToCartClick( ( event ) => {
-		const eventId = window.crypto.randomUUID();
+		const eventId = generateEventId();
 
 		if ( isPixelEnabled ) {
 			addToCartClick( event, eventId );
@@ -71,7 +81,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			sendCapiEvent( SnapchatEvent.ADD_CART, {
 				event_id: eventId,
 				product_id: data.product_id,
-				quantity: 1,
+				quantity: getLoopAddToCartQuantity( event ),
 			} );
 		}
 	} );

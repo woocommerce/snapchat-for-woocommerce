@@ -2,7 +2,7 @@
 	"name": "snapchat-for-woocommerce",
 	"title": "Snapchat for WooCommerce",
 	"description": "Snapchat for WooCommerce",
-	"version": "1.0.10",
+	"version": "1.0.11",
 	"author": "The WordPress Contributors",
 	"license": "GPL-3.0+",
 	"keywords": [
@@ -43,7 +43,8 @@
 		"@woocommerce/eslint-plugin": "^4.0.0",
 		"@wordpress/env": "^12.0.0",
 		"@wordpress/prettier-config": "^4.56.0",
-		"@wordpress/scripts": "^36.0.0",
+		"@wordpress/scripts": "^37.3.0",
+		"@wordpress/theme": "^5.1.0",
 		"eslint": "^10.0.0",
 		"eslint-import-resolver-webpack": "^0.13.8",
 		"mini-css-extract-plugin": "^2.9.0",

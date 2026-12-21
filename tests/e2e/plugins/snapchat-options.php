@@ -60,3 +60,22 @@ function snapchat_e2e_switch_theme_callback( WP_REST_Request $request ) {
 		'message' => "Theme switched to '$theme_slug'.",
 	) );
 }
+
+/**
+ * Gives Product Four a minimum purchase quantity of 3.
+ *
+ * Since WooCommerce 11.4, catalog Add to Cart buttons add this minimum instead
+ * of a single item, and the tracking events must report the same quantity.
+ */
+add_filter(
+	'woocommerce_quantity_input_min',
+	function ( $min, $product ) {
+		if ( defined( 'E2E_CONTEXT' ) && $product instanceof WC_Product && 'product-four' === $product->get_slug() ) {
+			return 3;
+		}
+
+		return $min;
+	},
+	10,
+	2
+);
