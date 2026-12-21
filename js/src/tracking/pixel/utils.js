@@ -158,7 +158,7 @@ export const singleAddToCartClick = function ( event, eventId = '' ) {
  * `data-quantity`; the Product Button block keeps it as `quantityToAdd` in
  * its Interactivity API context instead.
  *
- * @since n.e.x.t
+ * @since 1.0.11
  *
  * @param {Event} event Click event on a catalog Add to Cart button.
  * @return {number} Quantity the button adds, falling back to 1.
