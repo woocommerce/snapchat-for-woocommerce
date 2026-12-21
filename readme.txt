@@ -33,7 +33,7 @@ Yes, it uses a [Jetpack](https://jetpack.com/) account to connect and communicat
 * Fix - Validate the Snapchat config ID and products token before using them in WCS requests.
 * Tweak - Bump WooCommerce minimum supported version to 11.2.
 * Tweak - Bump WooCommerce "tested up to" version to 11.4.
-* Tweak - Bump WordPress "Tested up to" version to 7.2.
+* Tweak - Bump WordPress "tested up to" version to 7.2.
 
 = 1.0.10 - 2026-11-30 =
 * Fix - Remove the unused Jetpack disconnect REST endpoint.
