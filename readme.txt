@@ -26,7 +26,6 @@ Yes, it uses a [Jetpack](https://jetpack.com/) account to connect and communicat
 == Changelog ==
 
 = 1.0.11 - 2026-12-21 =
-* Dev - Replace `x.x.x` docblock version placeholders with the release version during release prep.
 * Fix - Prevent fatal errors when WordPress.com token checks fail and preserve the shared connection during timeouts.
 * Fix - Report the quantity catalog Add to Cart buttons add in Snapchat Pixel and Conversions API events.
 * Fix - Snapchat tracking errors on sites not served over HTTPS.
