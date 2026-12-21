@@ -46,7 +46,7 @@ class SnapchatBusinessExtensionController extends RESTBaseController {
 	 * The config ID goes into a WCS request path and the products token into the feed
 	 * filename, so separators, dots, and percent signs are never allowed.
 	 *
-	 * @since x.x.x
+	 * @since 1.0.11
 	 */
 	private const IDENTIFIER_PATTERN = '^[A-Za-z0-9_-]{1,128}$';
 

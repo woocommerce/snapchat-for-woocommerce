@@ -13,7 +13,7 @@ import { sendCapiEvent } from './conversions/utils';
  * on plain HTTP sites a version 4 UUID is built from `crypto.getRandomValues()`,
  * which is available in every context.
  *
- * @since x.x.x
+ * @since 1.0.11
  *
  * @return {string} A version 4 UUID.
  */
@@ -54,7 +54,7 @@ export function generateEventId() {
  * The field name is built from the localized prefix, which is always set before
  * this script runs, unlike `event_id_el_name`.
  *
- * @since x.x.x
+ * @since 1.0.11
  */
 export function fillEventIdField() {
 	const field = document.querySelector(
