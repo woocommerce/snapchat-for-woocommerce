@@ -279,4 +279,41 @@ class RemoteConversionTrackerTest extends WP_UnitTestCase {
 
 		return $recorder;
 	}
+
+	/**
+	 * Test that an unpaid order queues nothing, and still queues its Purchase once it is paid.
+	 *
+	 * @dataProvider provide_unpaid_order_statuses
+	 *
+	 * @param string $status Order status.
+	 */
+	public function test_track_purchase_waits_until_an_unpaid_order_is_paid( string $status ): void {
+		$order    = wc_create_order( array( 'status' => $status ) );
+		$order_id = $order->get_id();
+
+		$this->tracker->track_purchase( $order_id );
+
+		$this->assertCount( 0, $this->pending_sends( $order_id ) );
+		$this->assertEmpty(
+			wc_get_order( $order_id )->get_meta( RemoteConversionTracker::ORDER_CONVERSION_QUEUED_META_KEY )
+		);
+
+		$order->set_status( 'processing' );
+		$order->save();
+		$this->tracker->track_purchase( $order_id );
+
+		$this->assertCount( 1, $this->pending_sends( $order_id ) );
+	}
+
+	/**
+	 * Statuses of orders that were not paid.
+	 *
+	 * @return array[]
+	 */
+	public function provide_unpaid_order_statuses(): array {
+		return array(
+			'failed'    => array( 'failed' ),
+			'cancelled' => array( 'cancelled' ),
+		);
+	}
 }

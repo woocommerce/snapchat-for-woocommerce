@@ -149,6 +149,12 @@ class RemoteConversionTracker implements ConversionTrackerInterface {
 			return;
 		}
 
+		// WooCommerce shows the order confirmation for a declined payment too. Leave the order
+		// unmarked, so the purchase is still tracked if the customer pays for it later.
+		if ( $order->has_status( array( 'failed', 'cancelled' ) ) ) {
+			return;
+		}
+
 		/*
 		 * The queued action stores the payload, and a failed action is never purged, so keep the
 		 * plain-text IP address and user agent on the order instead, where the privacy eraser can
