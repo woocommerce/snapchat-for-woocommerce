@@ -377,4 +377,42 @@ class RemotePixelTrackerTest extends WP_UnitTestCase {
 
 		$this->assertSame( '', $output );
 	}
+
+	/**
+	 * Test that an unpaid order fires no event, and still fires it once the order is paid.
+	 *
+	 * @dataProvider provide_unpaid_order_statuses
+	 *
+	 * @param string $status Order status.
+	 */
+	public function test_purchase_event_waits_until_an_unpaid_order_is_paid( string $status ) {
+		$order = WC_Helper_Order::create_order( 0 );
+		$order->set_status( $status );
+		$order->save();
+		$this->simulate_order_received_request( $order, $order->get_order_key() );
+
+		$tracker = new RemotePixelTracker( $this->createMock( WcsClient::class ) );
+		$tracker->track_purchase_event();
+
+		$this->assertSame( '', $this->get_inline_tracking_script() );
+		$this->assertSame( '', $this->reload_order( $order )->get_meta( self::ORDER_PIXEL_TRACKED_META_KEY, true ) );
+
+		$order->set_status( 'processing' );
+		$order->save();
+		$tracker->track_purchase_event();
+
+		$this->assertStringContainsString( 'snaptr("track", "PURCHASE"', $this->get_inline_tracking_script() );
+	}
+
+	/**
+	 * Statuses of orders that were not paid.
+	 *
+	 * @return array[]
+	 */
+	public function provide_unpaid_order_statuses(): array {
+		return array(
+			'failed'    => array( 'failed' ),
+			'cancelled' => array( 'cancelled' ),
+		);
+	}
 }
